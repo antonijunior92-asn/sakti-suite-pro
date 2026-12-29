@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mock Portal SAKTI Kemenkeu — Pengujian SAKTI Suite Pro v3.1</title>
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        background: #eef2f6;
+        color: #1e293b;
+        min-height: 100vh;
+      }
+      .sakti-topbar {
+        background: #0c2340;
+        color: #fff;
+        padding: 12px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 3px solid #eab308;
+      }
+      .sakti-topbar h1 { margin: 0; font-size: 16px; font-weight: 700; }
+      .sakti-topbar small { color: #cbd5e1; font-size: 12px; }
+      .mock-switcher {
+        display: flex;
+        gap: 8px;
+        background: #fff;
+        padding: 12px 24px;
+        border-bottom: 1px solid #cbd5e1;
+        flex-wrap: wrap;
+      }
+      .mock-tab {
+        padding: 8px 14px;
+        border: 1px solid #cbd5e1;
+        background: #f8fafc;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #334155;
+        cursor: pointer;
+      }
+      .mock-tab.active {
+        background: #0c2340;
+        color: #fff;
+        border-color: #0c2340;
+      }
+      .main-wrap {
+        max-width: 1020px;
+        margin: 20px auto;
+        padding: 0 20px 60px;
+      }
+      .page-card {
+        background: #fff;
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+        padding: 20px;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+      }
+      .page-title {
+        margin: 0 0 16px;
+        font-size: 16px;
+        color: #0c2340;
+        border-bottom: 1px solid #e2e8f0;
+        padding-bottom: 10px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .info-table, .data-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+        margin-bottom: 16px;
+      }
+      .info-table td, .data-table th, .data-table td {
+        border: 1px solid #cbd5e1;
+        padding: 8px 10px;
+      }
+      .info-table td:nth-child(odd) {
+        background: #f8fafc;
+        font-weight: 600;
+        width: 18%;
+        color: #475569;
+      }
+      .data-table thead th {
+        background: #1e3a5f;
+        color: #fff;
+        text-align: left;
+      }
+      tr.ui-selectable-row { cursor: pointer; }
+      tr.ui-selectable-row.selected { background: #dbeafe; }
+      .sakti-action-bar {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 14px;
+      }
+      .btn-sakti {
+        padding: 8px 16px;
+        border-radius: 6px;
+        border: 1px solid #cbd5e1;
+        background: #f8fafc;
+        font-weight: 600;
+        cursor: pointer;
+        font-size: 13px;
+      }
+      .btn-sakti.primary { background: #0284c7; color: #fff; border-color: #0284c7; }
+      .btn-sakti.success { background: #16a34a; color: #fff; border-color: #16a34a; }
+      .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+      .form-grid label { display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 4px; }
+      .form-grid input, .form-grid textarea {
+        width: 100%;
+        padding: 8px 10px;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        font-size: 13px;
+      }
+      .hidden { display: none !important; }
+      .paginator { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; align-items: center; font-size: 12px; }
+      .ui-state-disabled { opacity: 0.45; pointer-events: none; }
+    </style>
+  </head>
+  <body>
+    <header class="sakti-topbar">
+      <div>
+        <h1>SAKTI — Sistem Aplikasi Keuangan Tingkat Instansi (Mock Testing)</h1>
+        <small>Satker 693705 • SMK Kehutanan Negeri Pekanbaru • Modul Pembayaran (PPSPM)</small>
+      </div>
+      <div style="font-size:12px;opacity:0.9;">Tahun Anggaran 2026</div>
+    </header>
+
+    <div class="mock-switcher">
+      <button type="button" class="mock-tab active" data-view="VIEW_SETUJU_SPM">Lihat dan Setuju SPM</button>
+      <button type="button" class="mock-tab" data-view="VIEW_CATAT_SPP">Catat/Ubah SPP</button>
+      <button type="button" class="mock-tab" data-view="VIEW_MONITORING_PB">Monitoring Perintah Bayar / SPM</button>
+      <button type="button" class="mock-tab" data-view="VIEW_FA_DETAIL">Laporan FA Detail</button>
+    </div>
+
+    <div class="main-wrap">
+      <!-- VIEW 1: Lihat dan Setuju SPM (Queue of 3 SPMs with > Lewati) -->
+      <section id="VIEW_SETUJU_SPM" class="page-card">
+        <div class="page-title">
+          <span>Lihat dan Setuju SPM — Antrean PPSPM (<span id="spmPos">1/3</span>)</span>
+          <span style="font-size:12px;color:#64748b;">Klik "&gt; Lewati" atau gunakan Pindai Antrean di SAKTI Suite</span>
+        </div>
+
+        <table class="info-table">
+          <tr>
+            <td>No. SPM</td>
+            <td id="vNoSpm">00041</td>
+            <td>Tanggal SPM</td>
+            <td id="vTglSpm">29-12-2026</td>
+          </tr>
+          <tr>
+            <td>No. SPP</td>
+            <td id="vNoSpp">00041</td>
+            <td>Tanggal SPP</td>
+            <td id="vTglSpp">28-12-2026</td>
+          </tr>
+          <tr>
+            <td>Jenis Dokumen</td>
+            <td id="vJenisDok" colspan="3">LS Kontraktual (111)</td>
+          </tr>
+          <tr>
+            <td>Nama Supplier</td>
+            <td id="vSupplier">CV RIMBA MANDIRI</td>
+            <td>NRS</td>
+            <td id="vNrs">120984</td>
+          </tr>
+          <tr>
+            <td>Uraian</td>
+            <td id="vUraian" colspan="3">Pembayaran Belanja Modal Sekaligus berupa Pengadaan Alat Praktik Kehutanan sesuai BAST Nomor BAST.08/SMKKN-2/2026 Tanggal 10 Desember 2026, BAP Nomor BAP.08/SMKKN-2/2026 Tanggal 11 Desember 2026</td>
+          </tr>
+        </table>
+
+        <h3 style="font-size:13.5px;margin:0 0 8px;">Rincian Penerima &amp; Nilai</h3>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Nama Penerima</th>
+              <th>No. Rekening</th>
+              <th>Bank</th>
+              <th>Nilai (Rp)</th>
+            </tr>
+          </thead>
+          <tbody id="vPenerimaBody"></tbody>
+        </table>
+
+        <h3 style="font-size:13.5px;margin:0 0 8px;">Dokumen Pendukung</h3>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Jenis Dokumen Pendukung</th>
+              <th>Nomor</th>
+              <th>Tanggal</th>
+            </tr>
+          </thead>
+          <tbody id="vDoksBody"></tbody>
+        </table>
+
+        <div class="sakti-action-bar">
+          <button type="button" class="btn-sakti" id="btnPrevSpm">&lt; Sebelumnya</button>
+          <button type="button" class="btn-sakti primary" id="btnSkipSpm">&gt; Lewati</button>
+          <button type="button" class="btn-sakti success">Setuju SPM</button>
+        </div>
+      </section>
+
+      <!-- VIEW 2: Catat/Ubah SPP -->
+      <section id="VIEW_CATAT_SPP" class="page-card hidden">
+        <div class="page-title">
+          <span>Catat / Ubah SPP — Form Tagihan</span>
+          <span style="font-size:12px;color:#64748b;">Uji "Isi ke Form SAKTI" &amp; "Ambil Layar" Pajak</span>
+        </div>
+        <div class="form-grid">
+          <div>
+            <label>No. SPP</label>
+            <input type="text" value="00055" readonly />
+          </div>
+          <div>
+            <label>Jenis Dokumen</label>
+            <input type="text" value="LS Non-Kontraktual (231)" readonly />
+          </div>
+          <div>
+            <label>Nama Supplier</label>
+            <input type="text" value="UD PUSTAKA RIMBA PEKANBARU" />
+          </div>
+          <div>
+            <label>Nilai Bruto Tagihan (Rp)</label>
+            <input type="text" id="sppNilaiBruto" name="nilaiBruto" value="22.200.000" />
+          </div>
+          <div style="grid-column:span 2;">
+            <label>Uraian</label>
+            <textarea id="sppUraian" rows="4" placeholder="Kolom Uraian SPM/SPP SAKTI..."></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: Monitoring Perintah Bayar / SPM -->
+      <section id="VIEW_MONITORING_PB" class="page-card hidden">
+        <div class="page-title">
+          <span>Monitoring Perintah Bayar &amp; SPM</span>
+          <button type="button" class="btn-sakti primary" label="Unduh" id="btnMockUnduh">Unduh</button>
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Nomor SPM</th>
+              <th>Tgl Perintah Bayar</th>
+              <th>Supplier</th>
+              <th>Nilai Bruto</th>
+              <th>Status</th>
+              <th>Jenis SPP Desc</th>
+              <th>Jenis SPP Kode</th>
+            </tr>
+          </thead>
+          <tbody id="pbTableBody"></tbody>
+        </table>
+        <div class="paginator">
+          <span id="pbPageInfo">Halaman 1 dari 2</span>
+          <button type="button" class="btn-sakti ui-paginator-next" id="btnPbNext">Berikutnya &gt;</button>
+        </div>
+      </section>
+
+      <!-- VIEW 4: FA Detail -->
+      <section id="VIEW_FA_DETAIL" class="page-card hidden">
+        <div class="page-title">
+          <span>Laporan FA Detail — Satker 693705</span>
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Kode Akun</th>
+              <th>Uraian Akun</th>
+              <th>Pagu</th>
+              <th>Realisasi</th>
+              <th>Sisa</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>KEMENTERIAN KEHUTANAN</td><td></td><td></td><td></td><td></td></tr>
+            <tr><td>521211</td><td>Belanja Bahan Praktik Siswa</td><td>50.000.000</td><td>35.250.000</td><td>14.750.000</td></tr>
+            <tr><td>Halaman 2</td><td></td><td></td><td></td><td></td></tr>
+            <tr><td>Kode Akun</td><td>Uraian Akun</td><td>Pagu</td><td>Realisasi</td><td>Sisa</td></tr>
+            <tr><td>532111</td><td>Belanja Modal Peralatan Kehutanan</td><td>120.000.000</td><td>110.000.000</td><td>10.000.000</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
+
+    <script>
+      const MOCK_SPMS = [
+        {
+          noSpm: '00041',
+          noSpp: '00041',
+          tglSpm: '29-12-2026',
+          tglSpp: '28-12-2026',
+          jenis: 'LS Kontraktual (111)',
+          supplier: 'CV RIMBA MANDIRI',
+          nrs: '120984',
+          uraian:
+            'Pembayaran Belanja Modal Sekaligus berupa Pengadaan Alat Praktik Kehutanan sesuai BAST Nomor BAST.08/SMKKN-2/2026 Tanggal 10 Desember 2026, BAP Nomor BAP.08/SMKKN-2/2026 Tanggal 11 Desember 2026',
+          nilai: '45.500.000',
+          rekening: '1080012345678',
+          bank: 'Bank Mandiri',
+          doks: [
+            ['BAST', 'BAST.08/SMKKN-2/2026', '10-12-2026'],
+            ['SSP (PPN & PPh 22)', 'NTPN-99881122', '12-12-2026'],
+          ],
+        },
+        {
+          noSpm: '00042',
+          noSpp: '00042',
+          tglSpm: '29-12-2026',
+          tglSpp: '28-12-2026',
+          jenis: 'LS Kontraktual (111)',
+          supplier: 'PT KARYA KONSTRUKSI RIAU',
+          nrs: '120999',
+          uraian:
+            'Pembayaran Belanja Modal Termin ke-II berupa Rehabilitasi Gedung Workshop Kehutanan sesuai BAPP Nomor BAPP.02/SMKKN-2/2026 Tanggal 20 November 2026',
+          nilai: '125.000.000',
+          rekening: '0051010098765',
+          bank: 'BRI',
+          doks: [['BAPP', 'BAPP.02/SMKKN-2/2026', '20-11-2026']],
+        },
+        {
+          noSpm: '00043',
+          noSpp: '00043',
+          tglSpm: '29-12-2026',
+          tglSpp: '29-12-2026',
+          jenis: 'LS Kontraktual (111)',
+          supplier: 'CV RIMBA MANDIRI',
+          nrs: '120984',
+          uraian:
+            'Pembayaran Belanja Modal Sekaligus berupa Pengadaan Alat Praktik Kehutanan sesuai BAST Nomor BAST.08/SMKKN-2/2026 Tanggal 10 Desember 2026',
+          nilai: '45.500.000',
+          rekening: '1080012345678',
+          bank: 'Bank Mandiri',
+          doks: [
+            ['BAST', 'BAST.08/SMKKN-2/2026', '10-12-2026'],
+            ['SSP Pajak', 'NTPN-99881199', '28-12-2026'],
+          ],
+        },
+      ];
+
+      let spmIdx = 0;
+      function renderMockSpm() {
+        const s = MOCK_SPMS[spmIdx];
+        document.getElementById('spmPos').textContent = `${spmIdx + 1}/${MOCK_SPMS.length}`;
+        document.getElementById('vNoSpm').textContent = s.noSpm;
+        document.getElementById('vNoSpp').textContent = s.noSpp;
+        document.getElementById('vTglSpm').textContent = s.tglSpm;
+        document.getElementById('vTglSpp').textContent = s.tglSpp;
+        document.getElementById('vJenisDok').textContent = s.jenis;
+        document.getElementById('vSupplier').textContent = s.supplier;
+        document.getElementById('vNrs').textContent = s.nrs;
+        document.getElementById('vUraian').textContent = s.uraian;
+        document.getElementById('vPenerimaBody').innerHTML = `
+          <tr><td>${s.supplier}</td><td>${s.rekening}</td><td>${s.bank}</td><td style="text-align:right;">Rp ${s.nilai}</td></tr>
+          <tr style="font-weight:700;background:#f8fafc;"><td colspan="3">Total</td><td style="text-align:right;">Rp ${s.nilai}</td></tr>
+        `;
+        document.getElementById('vDoksBody').innerHTML = s.doks
+          .map((d) => `<tr><td>${d[0]}</td><td>${d[1]}</td><td>${d[2]}</td></tr>`)
+          .join('');
+      }
+      renderMockSpm();
+
+      document.getElementById('btnSkipSpm').addEventListener('click', () => {
+        if (spmIdx < MOCK_SPMS.length - 1) {
+          spmIdx++;
+          renderMockSpm();
+        }
+      });
+      document.getElementById('btnPrevSpm').addEventListener('click', () => {
+        if (spmIdx > 0) {
+          spmIdx--;
+          renderMockSpm();
+        }
+      });
+
+      // Mock Monitoring PB pagination
+      const PB_PAGES = [
+        [
+          ['00041', '10-12-2026', 'CV RIMBA MANDIRI', 'Rp 45.500.000', 'SP2D Terbit', 'LS Kontraktual', '111'],
+          ['00042', '15-12-2026', 'PT KARYA KONSTRUKSI RIAU', 'Rp 125.000.000', 'Proses KPPN', 'LS Kontraktual', '111'],
+        ],
+        [
+          ['00044', '22-12-2026', 'BENDAHARA PENGELUARAN', 'Rp 18.750.000', 'SP2D Terbit', 'GUP RM', '312'],
+        ],
+      ];
+      let pbPage = 0;
+      function renderPbPage() {
+        document.getElementById('pbPageInfo').textContent = `Halaman ${pbPage + 1} dari ${PB_PAGES.length}`;
+        document.getElementById('pbTableBody').innerHTML = PB_PAGES[pbPage]
+          .map((r) => `<tr class="ui-selectable-row">${r.map((c) => `<td>${c}</td>`).join('')}</tr>`)
+          .join('');
+        document.querySelectorAll('#pbTableBody tr').forEach((tr) =>
+          tr.addEventListener('click', () => {
+            document.querySelectorAll('#pbTableBody tr').forEach((x) => x.classList.remove('selected'));
+            tr.classList.add('selected');
+          })
+        );
+        document.getElementById('btnPbNext').classList.toggle('ui-state-disabled', pbPage >= PB_PAGES.length - 1);
+      }
+      renderPbPage();
+      document.getElementById('btnPbNext').addEventListener('click', () => {
+        if (pbPage < PB_PAGES.length - 1) {
+          pbPage++;
+          renderPbPage();
+        }
+      });
+
+      // View switcher
+      document.querySelectorAll('.mock-tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.mock-tab').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          const target = btn.getAttribute('data-view');
+          ['VIEW_SETUJU_SPM', 'VIEW_CATAT_SPP', 'VIEW_MONITORING_PB', 'VIEW_FA_DETAIL'].forEach((id) => {
+            document.getElementById(id).classList.toggle('hidden', id !== target);
+          });
+        });
+      });
+    </script>
+
+    <!-- Load the actual built MV3 content script bundle! -->
+    <script src="../dist/content.js"></script>
+  </body>
+</html>

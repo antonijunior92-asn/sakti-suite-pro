@@ -1,0 +1,5 @@
+node_modules/
+dist/
+legacy-v3.0/
+test/_tmp_*
+.DS_Store

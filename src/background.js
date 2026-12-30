@@ -1,4 +1,42 @@
 let pendingRename = null; // { filename, expiresAt }
+let renameCleanupTimer = null;
+
+function detachRenameListener() {
+  if (renameCleanupTimer) {
+    clearTimeout(renameCleanupTimer);
+    renameCleanupTimer = null;
+  }
+  pendingRename = null;
+  if (chrome.downloads?.onDeterminingFilename?.hasListener(handleDeterminingFilename)) {
+    chrome.downloads.onDeterminingFilename.removeListener(handleDeterminingFilename);
+  }
+}
+
+function handleDeterminingFilename(item, suggest) {
+  if (pendingRename && Date.now() <= pendingRename.expiresAt) {
+    const extMatch = (item.filename || '').match(/(\.[a-zA-Z0-9]{2,5})$/);
+    const ext = extMatch ? extMatch[1] : '.pdf';
+    let targetName = pendingRename.filename;
+    if (!/\.[a-zA-Z0-9]{2,5}$/.test(targetName)) targetName += ext;
+    detachRenameListener();
+    suggest({ filename: targetName, conflictAction: 'uniquify' });
+    return;
+  }
+  detachRenameListener();
+  suggest();
+}
+
+function armRenameListener(safeName, ttlMs = 20000) {
+  pendingRename = { filename: safeName, expiresAt: Date.now() + ttlMs };
+  if (
+    chrome.downloads?.onDeterminingFilename &&
+    !chrome.downloads.onDeterminingFilename.hasListener(handleDeterminingFilename)
+  ) {
+    chrome.downloads.onDeterminingFilename.addListener(handleDeterminingFilename);
+  }
+  if (renameCleanupTimer) clearTimeout(renameCleanupTimer);
+  renameCleanupTimer = setTimeout(detachRenameListener, ttlMs + 500);
+}
 
 async function applySavedToolbarIcon() {
   try {
@@ -66,7 +104,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 
   if (msg.action === 'SET_NEXT_DOWNLOAD_NAME' && msg.filename) {
     const safeName = msg.filename.replace(/[<>:"/\\|?*\x00-\x1F]/g, '_').trim();
-    pendingRename = { filename: safeName, expiresAt: Date.now() + 20000 };
+    armRenameListener(safeName, 20000);
     sendResponse({ ok: true });
     return true;
   }
@@ -88,19 +126,6 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     sendResponse({ ok: false, error: 'Side Panel API tidak tersedia.' });
     return true;
   }
-});
-
-chrome.downloads.onDeterminingFilename.addListener((item, suggest) => {
-  if (pendingRename && Date.now() <= pendingRename.expiresAt) {
-    const extMatch = (item.filename || '').match(/(\.[a-zA-Z0-9]{2,5})$/);
-    const ext = extMatch ? extMatch[1] : '.pdf';
-    let targetName = pendingRename.filename;
-    if (!/\.[a-zA-Z0-9]{2,5}$/.test(targetName)) targetName += ext;
-    pendingRename = null;
-    suggest({ filename: targetName, conflictAction: 'uniquify' });
-    return;
-  }
-  suggest();
 });
 
 chrome.action.onClicked.addListener(async (tab) => {

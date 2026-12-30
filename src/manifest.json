@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "SAKTI Suite Pro v3.1 — Modular PPSPM & APBN",
-  "version": "3.1.0",
+  "version": "3.1.1",
   "description": "Otomasi APBN & PPSPM pada SAKTI Kemenkeu: Uraian S-1644 + Ekstraksi PDF Offline & OCR Gemini, Pajak DPP 11/12, Pre-Audit Multi-SPM + Deteksi Duplikasi + Audit Trail + Native .docx/.xlsx, Bulk Unduh Auto-Rename, FA Detail Cleaner, & Native Side Panel.",
   "icons": {
     "16": "icons/icon16.png",

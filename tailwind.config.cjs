@@ -3,6 +3,7 @@ module.exports = {
   darkMode: 'class',
   content: [
     './src/**/*.{js,html,css}',
+    './web/**/*.{js,html,css}',
   ],
   theme: {
     extend: {

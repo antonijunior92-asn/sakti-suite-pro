@@ -53,3 +53,34 @@ Lalu muat folder `dist/` melalui `chrome://extensions/` → **Load unpacked**.
 npm run test:verify
 ```
 Untuk mencoba UI & alur pemindaian secara lokal tanpa login ke portal SAKTI, jalankan server statis pada root proyek lalu buka `test/mock-sakti.html`.
+
+---
+
+## Versi Aplikasi Web di Cloudflare Workers (`.workers.dev`)
+
+Folder `web/` berisi versi aplikasi web full-page responsif (**SAKTI Suite Pro Web**) yang siap di-deploy ke **Cloudflare Workers** (`*.workers.dev`) dengan fitur:
+- **Proxy Aman `/api/ocr`:** Menyimpan `GEMINI_API_KEY` sebagai *Cloudflare Worker Secret* (tanpa mengekspos API Key ke browser).
+- **Mode Hybrid:** Impor file `Register_PPSPM_*.json` hasil pindai Ekstensi Chrome untuk dikelola & dicetak ke `.docx` / `.xlsx` dari perangkat mana saja.
+- **FA Detail Cleaner + Upload Langsung:** Mendukung upload file `.xlsx` / `.xls` / `.csv` langsung.
+- **Opsional Cloudflare KV (`SAKTI_KV`):** Sinkronisasi Register Pre-Audit & Audit Trail lintas perangkat.
+
+### Cara Deploy ke `.workers.dev`
+
+#### Opsi 1 — Langsung dari Cloudflare Dashboard (Tanpa Install CLI)
+1. Buka **Cloudflare Dashboard → Workers & Pages → Create → Continue with GitHub**.
+2. Pilih repositori **`antonijunior92-asn/sakti-suite-pro`**.
+3. Isi konfigurasi build:
+   - **Build command:** `npm run build:web`
+   - **Deploy command:** `npx wrangler deploy --config web/wrangler.toml`
+4. *(Opsional untuk OCR server-side)* Tambahkan Secret **`GEMINI_API_KEY`** di menu **Settings → Variables and Secrets**.
+5. Klik **Save and Deploy** — aplikasi langsung aktif di `https://sakti-suite-pro.<subdomain>.workers.dev`!
+
+#### Opsi 2 — Via Terminal Lokal (Wrangler CLI)
+```bash
+npm install
+npx wrangler login
+# Opsional: simpan Gemini API Key di server Worker
+npx wrangler secret put GEMINI_API_KEY --config web/wrangler.toml
+# Build & deploy ke .workers.dev
+npm run deploy:web
+```

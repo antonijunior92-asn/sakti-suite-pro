@@ -7,6 +7,9 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "dev": "node scripts/build.mjs --watch",
+    "build:web": "vite build --config web/vite.config.js",
+    "dev:web": "vite --config web/vite.config.js",
+    "deploy:web": "npm run build:web && npx wrangler deploy --config web/wrangler.toml",
     "test:verify": "node test/verify-exports.mjs"
   },
   "dependencies": {

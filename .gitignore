@@ -1,5 +1,7 @@
 node_modules/
 dist/
+web/dist/
+.wrangler/
 legacy-v3.0/
 test/_tmp_*
 .DS_Store
